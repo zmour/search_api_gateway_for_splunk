@@ -1,0 +1,13 @@
+[]
+access = read : [ * ], write : [ admin, sc_admin ]
+export = none
+
+[commands/apigw]
+access = read : [ admin, sc_admin ], write : [ admin, sc_admin ]
+export = system
+
+[collections/api_endpoints]
+access = read : [ * ], write : [ admin, sc_admin ]
+
+[transforms/api_endpoints]
+access = read : [ admin, sc_admin ], write : [ admin, sc_admin ]

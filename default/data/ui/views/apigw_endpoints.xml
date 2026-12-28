@@ -1,0 +1,280 @@
+<dashboard version="2" theme="dark">
+  <label>API endpoints</label>
+  <description>Endpoints published from Splunk searches, and who calls them.</description>
+  <definition><![CDATA[
+{
+  "title": "API endpoints",
+  "description": "Endpoints published from Splunk searches, and who calls them.",
+  "dataSources": {
+    "ds_1": {
+      "type": "ds.search",
+      "options": {
+        "query": "| apigw | stats count"
+      },
+      "name": "ds_1"
+    },
+    "ds_2": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=_internal sourcetype=splunkd_access uri_path=\"/services/search_api/v1/run/*\" | rex field=uri_path \"/run/(?<endpoint>[^/?]+)\" | stats count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_2"
+    },
+    "ds_3": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=_internal sourcetype=splunkd_access uri_path=\"/services/search_api/v1/run/*\" | rex field=uri_path \"/run/(?<endpoint>[^/?]+)\" | where status>=400 | stats count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_3"
+    },
+    "ds_4": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=_internal sourcetype=splunkd_access uri_path=\"/services/search_api/v1/run/*\" | rex field=uri_path \"/run/(?<endpoint>[^/?]+)\" | stats dc(user)",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_4"
+    },
+    "ds_5": {
+      "type": "ds.search",
+      "options": {
+        "query": "| apigw | table endpoint description url params defaults roles earliest latest max_rows status"
+      },
+      "name": "ds_5"
+    },
+    "ds_6": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=_internal sourcetype=splunkd_access uri_path=\"/services/search_api/v1/run/*\" | rex field=uri_path \"/run/(?<endpoint>[^/?]+)\" | timechart count by endpoint",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_6"
+    },
+    "ds_7": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=_internal sourcetype=splunkd_access uri_path=\"/services/search_api/v1/run/*\" | rex field=uri_path \"/run/(?<endpoint>[^/?]+)\" | stats count avg(spent) as avg_ms by endpoint user status | sort - count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_7"
+    }
+  },
+  "visualizations": {
+    "viz_1": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "majorColor": "#5BC0BE"
+      },
+      "title": "Endpoints",
+      "dataSources": {
+        "primary": "ds_1"
+      }
+    },
+    "viz_2": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off"
+      },
+      "title": "Calls",
+      "dataSources": {
+        "primary": "ds_2"
+      }
+    },
+    "viz_3": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "majorColor": "#E84A5F"
+      },
+      "title": "Errors (4xx/5xx)",
+      "dataSources": {
+        "primary": "ds_3"
+      }
+    },
+    "viz_4": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "majorColor": "#F2B134"
+      },
+      "title": "Callers",
+      "dataSources": {
+        "primary": "ds_4"
+      }
+    },
+    "viz_5": {
+      "type": "splunk.table",
+      "options": {
+        "count": 10
+      },
+      "title": "Endpoints",
+      "dataSources": {
+        "primary": "ds_5"
+      }
+    },
+    "viz_6": {
+      "type": "splunk.line",
+      "options": {},
+      "title": "Calls per endpoint",
+      "dataSources": {
+        "primary": "ds_6"
+      }
+    },
+    "viz_7": {
+      "type": "splunk.table",
+      "options": {
+        "count": 8
+      },
+      "title": "Calls by caller and status",
+      "dataSources": {
+        "primary": "ds_7"
+      }
+    },
+    "viz_8": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "Call an endpoint: `curl -H \"Authorization: Bearer <token>\" \"https://<splunk>:8089/services/search_api/v1/run/<endpoint>?param=value&format=json\"`. Formats: json (default), csv, prometheus. List endpoints: `/services/search_api/v1/endpoints`. Calls run with the caller's own identity.",
+        "fontColor": "#E1E6EB"
+      }
+    }
+  },
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h@h,now"
+      }
+    }
+  },
+  "layout": {
+    "type": "grid",
+    "options": {
+      "width": 1440
+    },
+    "structure": [
+      {
+        "item": "viz_1",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "w": 360,
+          "h": 150
+        }
+      },
+      {
+        "item": "viz_2",
+        "type": "block",
+        "position": {
+          "x": 360,
+          "y": 0,
+          "w": 360,
+          "h": 150
+        }
+      },
+      {
+        "item": "viz_3",
+        "type": "block",
+        "position": {
+          "x": 720,
+          "y": 0,
+          "w": 360,
+          "h": 150
+        }
+      },
+      {
+        "item": "viz_4",
+        "type": "block",
+        "position": {
+          "x": 1080,
+          "y": 0,
+          "w": 360,
+          "h": 150
+        }
+      },
+      {
+        "item": "viz_5",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 150,
+          "w": 1440,
+          "h": 330
+        }
+      },
+      {
+        "item": "viz_6",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 480,
+          "w": 960,
+          "h": 330
+        }
+      },
+      {
+        "item": "viz_7",
+        "type": "block",
+        "position": {
+          "x": 960,
+          "y": 480,
+          "w": 480,
+          "h": 330
+        }
+      },
+      {
+        "item": "viz_8",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 810,
+          "w": 1440,
+          "h": 100
+        }
+      }
+    ],
+    "globalInputs": [
+      "input_time"
+    ]
+  },
+  "defaults": {
+    "dataSources": {
+      "ds.search": {
+        "options": {
+          "queryParameters": {}
+        }
+      }
+    }
+  }
+}
+]]></definition>
+  <meta type="hiddenElements"><![CDATA[{"hideEdit": false, "hideOpenInSearch": false, "hideExport": false}]]></meta>
+</dashboard>

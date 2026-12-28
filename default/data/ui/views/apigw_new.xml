@@ -1,0 +1,21 @@
+<form version="1.1" theme="dark">
+  <label>New endpoint</label>
+  <description>Every $parameter$ in the SPL needs a regex; values must match it completely. Endpoints are read-only.</description>
+  <fieldset submitButton="true" autoRun="false">
+    <input type="text" token="ep" searchWhenChanged="false"><label>Endpoint name</label><default>host_errors</default></input>
+    <input type="text" token="spl" searchWhenChanged="false"><label>SPL template</label><default>index=_internal log_level=ERROR host="$$host$$" | stats count by component | head $$limit$$</default></input>
+    <input type="text" token="params" searchWhenChanged="false"><label>Parameters (name=regex;...)</label><default>host=^[A-Za-z0-9._-]{1,128}$$;limit=^[0-9]{1,4}$$</default></input>
+    <input type="text" token="defaults" searchWhenChanged="false"><label>Defaults (name=value;...)</label><default>limit=20</default></input>
+    <input type="text" token="roles" searchWhenChanged="false"><label>Allowed roles (empty = any)</label><default>power,admin,sc_admin</default></input>
+    <input type="text" token="earliest" searchWhenChanged="false"><label>Earliest</label><default>-1h</default></input>
+    <input type="text" token="desc" searchWhenChanged="false"><label>Description</label><default>Errors by component for one host</default></input>
+  </fieldset>
+  <row>
+    <panel>
+      <table>
+        <search><query>| apigw action=add endpoint="$ep$" spl=$spl|s$ params=$params|s$ defaults="$defaults$" roles="$roles$" earliest="$earliest$" description="$desc$" | table status endpoint url params roles</query><earliest>-1m</earliest><latest>now</latest></search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+</form>

@@ -1,0 +1,5 @@
+<nav search_view="search" color="#0B132B">
+  <view name="apigw_endpoints" default="true" />
+  <view name="apigw_new" />
+  <view name="search" />
+</nav>
